@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>課後回饋｜蘇思文</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F1;
+    --surface: #FFFFFF;
+    --ink: #2A2F33;
+    --muted: #6A7176;
+    --line: #E4E0D8;
+    --primary: #2F5D62;
+    --primary-soft: #E6EEEE;
+    --accent: #C9824A;
+    --accent-soft: #F6EADF;
+    --error: #B5452F;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.7; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  /* 開頭 */
+  .head { margin-bottom: 20px; }
+  .head h1 { margin: 0 0 10px; font-size: 1.7rem; letter-spacing: .06em; color: var(--primary); }
+  .head h1::before {
+    content: ""; display: inline-block; width: 5px; height: .9em; margin-right: 10px;
+    background: var(--accent); border-radius: 3px; vertical-align: -.08em;
+  }
+  .welcome { margin: 0 0 10px; }
+  .welcome, .privacy { text-wrap: pretty; }
+  .privacy {
+    margin: 0; font-size: .82rem; color: var(--muted);
+    background: var(--primary-soft); border-radius: 10px; padding: 10px 14px;
+  }
+
+  /* 題目 */
+  .q { background: var(--surface); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; border: 1px solid transparent; }
+  .q.bad { border-color: var(--error); }
+  .q legend, .q > label.title { display: block; font-weight: 500; margin-bottom: 10px; padding: 0; }
+  fieldset.q { min-width: 0; margin: 0 0 14px; }
+  fieldset.q legend { float: left; width: 100%; }
+  fieldset.q .choices { clear: both; }
+  .req { font-size: .78rem; color: #8C5426; background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-weight: 400; }
+  .opt { font-size: .78rem; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-weight: 400; }
+  input[type=text], input[type=date], select, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 46px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: transparent; }
+  select, select option { font-size: 1rem; }
+  select { appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--primary) 50%), linear-gradient(135deg, var(--primary) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+
+  /* 單選：整列可點 */
+  .choices { display: flex; flex-direction: column; gap: 6px; }
+  .choices.row { flex-direction: row; flex-wrap: wrap; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choice span {
+    display: block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); cursor: pointer; font-size: .95rem; line-height: 1.6;
+  }
+  .choices.row .choice span { padding: 6px 16px; }
+  .choice input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .err { display: none; color: var(--error); font-size: .82rem; margin-top: 8px; }
+  .q.bad .err { display: block; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .send {
+    display: block; width: 100%; margin-top: 8px; padding: 14px; font: inherit; font-weight: 700; font-size: 1.05rem;
+    color: #fff; background: var(--primary); border: 0; border-radius: var(--radius); cursor: pointer; letter-spacing: .1em;
+  }
+  .send:disabled { opacity: .6; cursor: default; }
+  .notice { margin-top: 12px; font-size: .85rem; color: var(--error); text-align: center; min-height: 1.2em; }
+
+  /* 送出後 */
+  .done { display: none; text-align: center; background: var(--surface); border-radius: var(--radius); padding: 40px 16px; }
+  .done h2 { margin: 0 0 12px; color: var(--primary); font-size: min(1.5rem, 6vw); line-height: 1.5; }
+  .done h2 .en { display: block; white-space: nowrap; }
+  .done p { margin: 0; color: var(--muted); }
+  .sent .done { display: block; }
+  .sent form { display: none; }
+  .test { margin-top: 16px; text-align: left; font-size: .8rem; background: var(--accent-soft); border-radius: 10px; padding: 12px; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1>課後回饋</h1>
+    <p class="welcome">你好，我是思文，今天很開心跟大家碰面。<br>請幫忙回覆以下問題，你的意見對我來說十分寶貴！</p>
+    <p class="privacy">你的回饋僅供課程改善使用；只有在你同意時，才會以匿名或具名方式分享為學員好評。</p>
+  </header>
+
+  <form id="fb" novalidate>
+    <div class="q" data-req>
+      <label class="title" for="date">課程日期<span class="req">必填</span></label>
+      <input type="date" id="date" name="課程日期" required>
+      <div class="err">請填寫課程日期</div>
+    </div>
+
+    <div class="q" data-req>
+      <label class="title" for="name">請問如何稱呼你？<span class="req">必填</span></label>
+      <input type="text" id="name" name="稱呼" maxlength="40" autocomplete="name" required>
+      <div class="err">請告訴我怎麼稱呼你</div>
+    </div>
+
+    <div class="q">
+      <label class="title" for="job">請問你服務的產業與職稱？<span class="opt">選填</span></label>
+      <input type="text" id="job" name="產業與職稱" maxlength="80" placeholder="例如：金融業／專案經理">
+    </div>
+
+    <fieldset class="q" data-req>
+      <legend>性別<span class="req">必填</span></legend>
+      <div class="choices row">
+        <label class="choice"><input type="radio" name="性別" value="男性" required><span>男性</span></label>
+        <label class="choice"><input type="radio" name="性別" value="女性"><span>女性</span></label>
+        <label class="choice"><input type="radio" name="性別" value="不公開"><span>不公開</span></label>
+      </div>
+      <div class="err">請選擇一項</div>
+    </fieldset>
+
+    <div class="q" data-req>
+      <label class="title" for="age">年齡層<span class="req">必填</span></label>
+      <select id="age" name="年齡層" required>
+        <option value="">請選擇</option>
+        <option>20 歲以下</option>
+        <option>21 到 30 歲</option>
+        <option>31 到 40 歲</option>
+        <option>41 到 50 歲</option>
+        <option>51 到 60 歲</option>
+        <option>61 歲以上</option>
+        <option>不提供</option>
+      </select>
+      <div class="err">請選擇一項</div>
+    </div>
+
+    <fieldset class="q" data-req>
+      <legend>今天課程的教學速度，你覺得如何？<span class="req">必填</span></legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="教學速度" value="超快，我跟不上" required><span>超快，我跟不上</span></label>
+        <label class="choice"><input type="radio" name="教學速度" value="有點快，來不及思考"><span>有點快，來不及思考</span></label>
+        <label class="choice"><input type="radio" name="教學速度" value="有點快，但我跟得上"><span>有點快，但我跟得上</span></label>
+        <label class="choice"><input type="radio" name="教學速度" value="適中"><span>適中</span></label>
+        <label class="choice"><input type="radio" name="教學速度" value="有點慢"><span>有點慢</span></label>
+        <label class="choice"><input type="radio" name="教學速度" value="太慢了"><span>太慢了</span></label>
+      </div>
+      <div class="err">請選擇一項</div>
+    </fieldset>
+
+    <fieldset class="q" data-req>
+      <legend>今天課程的難易度，對你來說如何？<span class="req">必填</span></legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="難易度" value="太難了" required><span>太難了</span></label>
+        <label class="choice"><input type="radio" name="難易度" value="偏難，需要想很久"><span>偏難，需要想很久</span></label>
+        <label class="choice"><input type="radio" name="難易度" value="有挑戰性，但可以慢慢消化"><span>有挑戰性，但可以慢慢消化</span></label>
+        <label class="choice"><input type="radio" name="難易度" value="適中"><span>適中</span></label>
+        <label class="choice"><input type="radio" name="難易度" value="太簡單"><span>太簡單</span></label>
+      </div>
+      <div class="err">請選擇一項</div>
+    </fieldset>
+
+    <div class="q">
+      <label class="title" for="best">今天的課程內容，讓你印象最深刻的部分是什麼？為什麼呢？<span class="opt">選填</span></label>
+      <textarea id="best" name="印象最深刻" maxlength="1000"></textarea>
+    </div>
+
+    <div class="q">
+      <label class="title" for="say">有什麼話想對老師說？<span class="opt">選填</span></label>
+      <textarea id="say" name="想對老師說" maxlength="1000"></textarea>
+    </div>
+
+    <fieldset class="q" data-req>
+      <legend>你的回饋可以分享在講師網站上嗎？<span class="req">必填</span></legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="同意公開" value="同意公開，可顯示我的稱呼與職稱" required><span>⭕️ 同意公開，可顯示我的稱呼與職稱</span></label>
+        <label class="choice"><input type="radio" name="同意公開" value="同意匿名公開"><span>⭕️ 同意匿名公開</span></label>
+        <label class="choice"><input type="radio" name="同意公開" value="不同意公開"><span>❌ 不同意公開</span></label>
+      </div>
+      <div class="err">請選擇一項</div>
+    </fieldset>
+
+    <div class="hp" aria-hidden="true"><label>請勿填寫<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <button class="send" type="submit">送出</button>
+    <div class="notice" role="status"></div>
+  </form>
+
+  <section class="done" aria-live="polite">
+    <h2>謝謝你的回饋！<span class="en">Thanks for your feedback!</span></h2>
+    <p>大家的意見我都會仔細看喔！<br>期待下次再見：）</p>
+    <div class="test" hidden></div>
+  </section>
+</main>
+<script>
+  // 收件窗口網址（Google Apps Script 部署後的 /exec 網址）；空白時為本機測試模式，不會送出
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyOJJ44FQkItCgfCyBxFIm9-Lhew694lFHUwkhDCxja8xi8qtRw7pr7U66cneOj_NTXsw/exec';
+
+  (function () {
+    var form = document.getElementById('fb');
+    var notice = form.querySelector('.notice');
+    var btn = form.querySelector('.send');
+
+    // 課程日期預設為今天（使用學員手機的當地日期）
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    document.getElementById('date').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+    function filled(q) {
+      var radios = q.querySelectorAll('input[type=radio]');
+      if (radios.length) return Array.prototype.some.call(radios, function (r) { return r.checked; });
+      var f = q.querySelector('input, select, textarea');
+      return f.value.trim() !== '';
+    }
+
+    // 改了答案就清掉該題的錯誤提示
+    form.addEventListener('input', function (ev) {
+      var q = ev.target.closest('.q');
+      if (q && q.classList.contains('bad') && filled(q)) q.classList.remove('bad');
+    });
+    form.addEventListener('change', function (ev) {
+      var q = ev.target.closest('.q');
+      if (q && q.classList.contains('bad') && filled(q)) q.classList.remove('bad');
+    });
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      notice.textContent = '';
+      var first = null;
+      form.querySelectorAll('[data-req]').forEach(function (q) {
+        var ok = filled(q);
+        q.classList.toggle('bad', !ok);
+        if (!ok && !first) first = q;
+      });
+      if (first) {
+        notice.textContent = '還有必填的題目沒有回答喔';
+        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      var data = new URLSearchParams(new FormData(form));
+      if (!ENDPOINT) {
+        var box = document.querySelector('.test');
+        box.hidden = false;
+        box.textContent = '【本機測試模式，資料沒有送出】\n' + Array.from(data.entries()).map(function (p) { return p[0] + '：' + p[1]; }).join('\n');
+        document.body.classList.add('sent');
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '送出中…';
+      fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: data })
+        .then(function () {
+          document.body.classList.add('sent');
+          window.scrollTo(0, 0);
+        })
+        .catch(function () {
+          btn.disabled = false;
+          btn.textContent = '送出';
+          notice.textContent = '送出失敗，請確認網路連線後再試一次';
+        });
+    });
+  })();
+</script>
+</body>
+</html>
